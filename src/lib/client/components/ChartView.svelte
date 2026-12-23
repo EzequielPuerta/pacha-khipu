@@ -1,20 +1,9 @@
 <script lang="ts">
 	import { useMessages } from '@pacha-cms/core/client';
 	import { khipuMessages } from '../../messages/index.js';
-	import {
-		LineChart,
-		BarChart,
-		HeatmapChart,
-		PyramidChart,
-		LinePlot,
-		BarPlot,
-		HeatmapPlot,
-		PyramidPlot,
-		DeltaMarker,
-		PeakMarker
-	} from '@fundar/data-chart-telling';
+	import { BarPlot, HeatmapPlot, LinePlot, PyramidPlot } from '@fundar/data-chart-telling';
 	import { onMount } from 'svelte';
-	import { buildChartProps, mapMarkers } from '../../chartConfig/index.js';
+	import { buildChartProps } from '../../chartConfig/index.js';
 	import type { ChartConfig } from '../../chartConfig/index.js';
 
 	interface Props {
@@ -39,31 +28,17 @@
 		const p = buildChartProps(config, rows);
 		if (width) p.width = width;
 		if (height) p.height = height;
-		if (p.markers)
-			p.markers = mapMarkers(
-				p.markers as never[],
-				{ DeltaMarker, PeakMarker },
-				{ x: config.x, y: config.y }
-			);
 		return p;
 	});
 
 	const needsZ = $derived(config.chartType === 'heatmap' || config.chartType === 'pyramid');
 	const ready = $derived(rows.length > 0 && !!config.x && !!config.y && (!needsZ || !!config.z));
 
-	const Component = $derived.by(() => {
-		const isChart = config.variant === 'chart';
-		switch (config.chartType) {
-			case 'bar':
-				return isChart ? BarChart : BarPlot;
-			case 'heatmap':
-				return isChart ? HeatmapChart : HeatmapPlot;
-			case 'pyramid':
-				return isChart ? PyramidChart : PyramidPlot;
-			default:
-				return isChart ? LineChart : LinePlot;
-		}
-	});
+	const Component = $derived(
+		{ line: LinePlot, bar: BarPlot, heatmap: HeatmapPlot, pyramid: PyramidPlot }[
+			config.chartType
+		] ?? LinePlot
+	);
 </script>
 
 {#if rows.length === 0}

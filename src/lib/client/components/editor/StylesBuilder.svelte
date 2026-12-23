@@ -36,7 +36,7 @@
 			/>
 			{t('editor.styles.showValues')}
 		</label>
-		<div class="grid grid-cols-3 gap-2">
+		<div class="grid grid-cols-2 gap-2">
 			<label class="text-xs">
 				{t('editor.styles.anchor')}
 				<select
@@ -45,22 +45,6 @@
 				>
 					{#each anchors as a (a)}<option value={a}>{a ? anchorLabels[a] : '—'}</option>{/each}
 				</select>
-			</label>
-			<label class="text-xs">
-				dx
-				<input
-					type="number"
-					bind:value={config.styles!.values!.dx}
-					class="input input-bordered input-xs w-full"
-				/>
-			</label>
-			<label class="text-xs">
-				dy
-				<input
-					type="number"
-					bind:value={config.styles!.values!.dy}
-					class="input input-bordered input-xs w-full"
-				/>
 			</label>
 		</div>
 	</div>

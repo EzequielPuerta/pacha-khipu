@@ -25,6 +25,7 @@ export function datasetMetadata(t: KhipuT = defaultT) {
 		file: {
 			label: t('columns.file'),
 			type: AttributeType.file,
+			accept: '.csv,.json',
 			required: true,
 			excludedFromList: true,
 			excludedFromRead: true,

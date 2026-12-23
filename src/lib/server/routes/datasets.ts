@@ -30,7 +30,8 @@ export function datasetRoutes(deps: RoutesDeps, { requireUser, ownsDataset }: Gu
 				const user = requireUser(locals);
 				const form = await request.formData();
 				const file = form.get('file');
-				if (!(file instanceof File) || file.size === 0)
+				// The form's `accept` is only a hint to the browser.
+				if (!(file instanceof File) || file.size === 0 || !/\.(csv|json)$/i.test(file.name))
 					return fail(400, { error: t('errors.chooseFile') });
 				let created;
 				try {

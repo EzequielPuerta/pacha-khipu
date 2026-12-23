@@ -26,5 +26,5 @@ export type {
 } from './types.js';
 export { emptyChartConfig } from './defaults.js';
 export { parseCsvRows, csvColumns } from './csv.js';
-export { buildChartProps, mapMarkers } from './props.js';
+export { buildChartProps } from './props.js';
 export { parseChartConfig } from './parse.js';

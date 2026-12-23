@@ -8,7 +8,6 @@ export { chartMetadata, datasetMetadata } from './meta.js';
 export type { ChartRow, DatasetRow } from './meta.js';
 export {
 	buildChartProps,
-	mapMarkers,
 	emptyChartConfig,
 	parseCsvRows,
 	csvColumns,

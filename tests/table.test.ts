@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { ChartConfig } from '../src/lib/chartConfig/index.js';
 import {
 	detectFormat,
 	inferColumns,
@@ -95,5 +96,81 @@ describe('chart config', () => {
 		]) {
 			expect(parseChartConfig(bad)).toBeNull();
 		}
+	});
+});
+
+// What a stored config becomes for @fundar/data-chart-telling. The stored format is khipu's own, so saved charts depend on this.
+describe('chart props', () => {
+	const rows = [
+		{ año: 2020, valor: 10, zona: 'Norte', nivel: 1 },
+		{ año: 2021, valor: 30, zona: 'Sur', nivel: 2 },
+		{ año: 2022, valor: 20, zona: 'Norte', nivel: 1 }
+	];
+	const build = (config: Partial<ChartConfig>) =>
+		buildChartProps({ ...emptyChartConfig(), x: 'año', y: 'valor', ...config }, rows) as Record<
+			string,
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			any
+		>;
+
+	it('splits series by `z`, and by its text when it is a number on a line', () => {
+		expect(build({ z: 'zona' }).color).toBe('zona');
+		const { color } = build({ z: 'nivel' });
+		expect(color(rows[1])).toBe('2');
+		expect(build({ chartType: 'heatmap', z: 'valor' }).color).toBe('valor');
+	});
+
+	it('draws no legend on a bare plot', () => {
+		expect(build({ variant: 'plot', title: 'T' })).toMatchObject({ legend: false });
+		expect(build({ variant: 'plot', title: 'T' })).not.toHaveProperty('title');
+		expect(build({})).not.toHaveProperty('legend');
+	});
+
+	it('renames segment styles', () => {
+		const { segments } = build({
+			segments: { Norte: [{ style: { dots: { dotRadius: 3 } } }] }
+		});
+		expect(segments.Norte[0].styles).toEqual({ dot: { dotRadius: 3 } });
+	});
+
+	it('turns rules and deltas into the library markers', () => {
+		const { markers } = build({
+			markers: [
+				{ type: 'ruleY', y: 16 },
+				{
+					type: 'delta',
+					axis: 'x',
+					at: 2021,
+					from: { type: 'axis' },
+					to: { type: 'series', series: 'Sur' }
+				}
+			]
+		});
+		expect(markers).toMatchObject([
+			{ type: 'rule', axis: 'y', value: 16 },
+			{ type: 'delta', axis: 'x', at: 2021 }
+		]);
+	});
+
+	it('marks a peak on the row that holds it, one per panel', () => {
+		const peak = { type: 'peak' as const, series: 'series', label: 'max' };
+		const [dot, text] = build({ z: 'zona', markers: [peak] }).markers;
+		expect(dot).toMatchObject({ type: 'dot', data: [rows[1]], series: 'Sur' });
+		expect(text).toMatchObject({ type: 'text', text: 'max' });
+		const faceted = build({ facet: { by: 'zona' }, markers: [peak] }).markers;
+		expect(faceted.map((m: { facet?: string }) => m.facet)).toEqual([
+			'Norte',
+			'Norte',
+			'Sur',
+			'Sur'
+		]);
+	});
+
+	it('names the whole domain of a point scale when there are markers', () => {
+		const scales = { x: { type: 'point' as const } };
+		expect(build({ scales }).scales.x).not.toHaveProperty('domain');
+		expect(build({ scales, markers: [{ type: 'ruleY', y: 1 }] }).scales.x.domain).toEqual([
+			2020, 2021, 2022
+		]);
 	});
 });

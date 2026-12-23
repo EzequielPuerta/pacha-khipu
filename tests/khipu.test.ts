@@ -373,6 +373,7 @@ for (const [name, open] of Object.entries(backends)) {
 						locals: as('u1')
 					} as never);
 				expect(await create({ name: 'x' })).toMatchObject({ status: 400 });
+				expect(await create({ file: new File([CSV], 'a.txt') })).toMatchObject({ status: 400 });
 				expect(await create({ file: new File([''], 'a.csv') })).toMatchObject({ status: 400 });
 				expect(await create({ file: new File(['{"a":1}'], 'a.json') })).toMatchObject({
 					status: 400,

@@ -123,8 +123,6 @@ export interface Margins {
 export interface ValuesStyle {
 	show?: boolean;
 	anchor?: 'outside' | 'start' | 'middle' | 'end';
-	dx?: number;
-	dy?: number;
 	rotate?: number;
 }
 export interface ColorsStyle {

@@ -11,7 +11,6 @@ export type {
 } from './types.js';
 export {
 	buildChartProps,
-	mapMarkers,
 	emptyChartConfig,
 	parseCsvRows,
 	csvColumns,
